@@ -1,0 +1,630 @@
+# What can be decided for decks. The layout is described in cds/docs/LAYOUT.md.
+contract = 1
+category = "deck"
+shape = "fields"
+about = "How a slide deck looks, reads and paces itself: essence, delivery mode, canvas, polarity, composition, density, slide furniture and slide kinds."
+
+[[group]]
+id = "essence"
+about = "The core identity of the deck; filling only these three gives a usable entry."
+
+[[group]]
+id = "purpose"
+about = "What kind of deck this is, its canvas proportions, visual look and ground polarity."
+
+[[group]]
+id = "composition"
+about = "What a viewer registers at a glance under a squint test: title role, breathing space, margins, placement, visual fit and accent restraint."
+
+[[group]]
+id = "density"
+about = "Text budget per slide, scale jump from body to title, legibility at distance and box overflow."
+
+[[group]]
+id = "frame"
+about = "Recurring furniture around the body, which slide kinds go bare, and where the brand mark sits."
+
+[[group]]
+id = "layouts"
+about = "Available slide shapes, list treatment, step subslides and speaker notes."
+
+# --- Group 1: essence ---
+
+[[field]]
+id = "character"
+group = "essence"
+about = "The few adjectives that fit this deck's visual and editorial feel, strongest first (for example: sparse, quiet, visual — or crisp, analytical, dense)."
+type = "list"
+identity = true
+check = "model"
+source = ["tufte-ppt", "anthropic-prompting", "openai-prompting"]
+
+[[field]]
+id = "signature"
+group = "essence"
+about = "The one visible trait by which a person recognises a slide of this deck at a glance or under a squint test among a hundred others."
+type = "text"
+identity = true
+check = "person"
+source = ["nng-hierarchy", "anthropic-prompting", "openai-prompting"]
+
+[[field]]
+id = "never"
+group = "essence"
+about = "What this deck must never show or do (for example: never use bullet lists, never repeat logos on content slides, never shrink body text silently)."
+type = "list"
+identity = true
+check = "model"
+source = ["tufte-ppt", "presentation-zen", "anthropic-prompting", "gemini-image"]
+
+# --- Group 2: purpose ---
+
+[[field]]
+id = "delivery"
+group = "purpose"
+about = "Whether slides support a live speaker, stand alone to be read, or work for quick skimming (separates visual decks from standalone slideuments)."
+type = "choice"
+identity = true
+check = "model"
+source = ["presentation-zen", "duarte", "fowler-slideument", "gemini-prompting", "openai-prompting"]
+values = [
+  { id = "performed", about = "built behind a speaker; slides carry cues and visuals rather than full prose" },
+  { id = "shared", about = "speaker and slide share the load; clear structure works live and as follow-up" },
+  { id = "read", about = "sent and read without a speaker; each slide carries its full argument and evidence" },
+  { id = "glance", about = "skimmed in seconds on a screen or feed; one headline or visual per card" },
+]
+
+[[field]]
+id = "aspect"
+group = "purpose"
+about = "Proportion and shape of the slide canvas (OOXML sldSz, Slidev aspectRatio, Touying aspect-ratio, Gamma cardOptions.dimensions); sublevels may change this without losing the deck's identity. When fluid, omit height-relative margin-y, min-body-size and overflow (or list them in clear in a sublevel) to inherit look.space-base and look.type-base from cdsl."
+type = "choice"
+open = true
+identity = false
+check = "code"
+source = ["ooxml-sldsz", "revealjs-size", "marpit-theme", "slidev-config", "touying", "gamma-api"]
+values = [
+  { id = "16:9", about = "widescreen 16:9 for projectors, monitors and video" },
+  { id = "4:3", about = "classic 4:3 for dense charts and older rooms" },
+  { id = "a4", about = "landscape A4 sheet for printed decks and board packs" },
+  { id = "letter", about = "landscape US Letter sheet for printed decks" },
+  { id = "1:1", about = "square 1:1 for feeds and carousels" },
+  { id = "4:5", about = "vertical 4:5 for feed carousels" },
+  { id = "9:16", about = "vertical 9:16 for mobile stories and shorts" },
+  { id = "fluid", about = "height grows to fit card content (Gamma fluid cards or web scroll view)" },
+]
+
+[[field]]
+id = "look"
+group = "purpose"
+about = "Visual base (cdsl) supplying colour roles, type families, spacing tokens and corner rules."
+type = "ref"
+category = "look"
+identity = true
+check = "model"
+source = ["ooxml", "powerpoint"]
+
+[[field]]
+id = "polarity"
+group = "purpose"
+about = "Ground polarity for slides: light or dark selects that polarity sublevel of look (cdsl) and overrides look.polarity on conflict; mixed alternates light and dark slides within the deck."
+type = "choice"
+open = true
+identity = true
+check = "code"
+source = ["marpit-directives", "slidev-config", "presentation-zen", "anthropic-pptx"]
+values = [
+  { id = "light", about = "bright paper ground with dark ink, suited to lit rooms and print" },
+  { id = "dark", about = "dark ground with light ink, suited to dimmed stages and screens" },
+  { id = "mixed", about = "alternates light and dark grounds across slides (such as dark bookends with light content slides)" },
+]
+
+# --- Group 3: composition ---
+
+[[field]]
+id = "title-role"
+group = "composition"
+about = "What a slide title does: state an assertion or takeaway, name the topic, cue the speaker or stay absent."
+type = "choice"
+identity = true
+check = "model"
+source = ["assertion-evidence"]
+values = [
+  { id = "action", about = "a succinct sentence stating the slide's claim or takeaway" },
+  { id = "topic", about = "a short noun phrase naming the subject" },
+  { id = "cue", about = "two to five words acting as a headline cue behind a speaker" },
+  { id = "none", about = "no running title zone; slides carry statements or visuals directly" },
+]
+
+[[field]]
+id = "whitespace"
+group = "composition"
+about = "Target minimum open ground area outside text, graphics and chrome boxes on a standard content slide (excluded on full-bleed media slides); primary preattentive cue separating quiet visual decks from dense exhibits."
+type = "number"
+unit = "percent of slide area"
+min = 0
+max = 100
+identity = true
+check = "code"
+source = ["presentation-zen", "nng-hierarchy", "gemini-image"]
+
+[[field]]
+id = "margin-x"
+group = "composition"
+about = "Minimum horizontal margin between left or right canvas edge and content or frame edge."
+type = "number"
+unit = "percent of slide width"
+min = 0
+max = 49
+identity = false
+check = "code"
+source = ["revealjs-size", "marpit-theme"]
+
+[[field]]
+id = "margin-y"
+group = "composition"
+about = "Minimum vertical margin between top or bottom canvas edge and content or frame edge (allows distinct HUD safe zones on 9:16 or 4:5 slides). Omit or list in clear in a sublevel when aspect is fluid (spacing falls back to look.space-base)."
+type = "number"
+unit = "percent of slide height"
+min = 0
+max = 49
+identity = false
+check = "code"
+source = ["revealjs-size", "marpit-theme"]
+
+[[field]]
+id = "alignment"
+group = "composition"
+about = "Primary placement of body content on the canvas (reveal.js center, Touying align)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["revealjs-size", "touying", "anthropic-pptx"]
+values = [
+  { id = "top-start", about = "anchored to the top-start corner of the content area across slides" },
+  { id = "centred", about = "centred horizontally and vertically inside the frame" },
+  { id = "optical-centre", about = "centred slightly above geometric middle, roughly 2:3 top to bottom" },
+  { id = "bottom", about = "anchored near the bottom edge for caption-over-image or cinematic slides" },
+  { id = "asymmetric", about = "placed off-centre on grid thirds" },
+  { id = "by-kind", about = "body slides anchored top-start (left-aligned prose and lists); cover, statement and quote slides optically centred" },
+]
+
+[[field]]
+id = "media-fit"
+group = "composition"
+about = "How photographs and full visuals sit against the slide frame (Slidev image, image-left, full)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["slidev-layouts", "presentation-zen"]
+values = [
+  { id = "framed", about = "contained inside the content grid with margins around it" },
+  { id = "split", about = "placed in one column beside text or data" },
+  { id = "full-bleed", about = "fills the slide edge to edge, with text on a scrim or omitted" },
+  { id = "mixed", about = "chooses framed, split or full-bleed per slide kind" },
+]
+
+[[field]]
+id = "accent-use"
+group = "composition"
+about = "How strictly the accent colour from look is rationed across a slide so the focal element stands out under a squint test (Anthropic pptx 60-70% dominant ground vs one accent)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["presentation-zen", "nng-hierarchy", "anthropic-pptx"]
+values = [
+  { id = "focal-only", about = "strictly rationed to one focal point, active marker or key data point per slide" },
+  { id = "structural", about = "used on titles, rules, headers and section dividers" },
+  { id = "expressive", about = "large colour fills, tinted bands and varied slide backgrounds" },
+]
+
+# --- Group 4: density ---
+
+[[field]]
+id = "max-lines"
+group = "density"
+about = "Maximum cue lines or list items allowed on one slide (5 in 5/5/5, 6 in 6x6, 7 in 7x7; 0 means purely visual slides with no body or cue lines)."
+type = "number"
+unit = "lines"
+min = 0
+identity = false
+check = "code"
+source = ["decksy-555", "presentation-zen"]
+
+[[field]]
+id = "words-per-line"
+group = "density"
+about = "Target maximum words per cue or bullet line (5 in 5/5/5, 6 in 6x6, 7 in 7x7). Omit or list in clear in a sublevel when max-lines is 0."
+type = "number"
+unit = "words"
+min = 1
+identity = false
+check = "code"
+source = ["decksy-555"]
+
+[[field]]
+id = "max-text-run"
+group = "density"
+about = "Maximum consecutive text-only slides before a visual, chart, diagram or pause breaks the run (5 in 5/5/5; 0 requires a visual, chart, diagram or pause on every content slide with no text-only slides; 1 forbids two text-only slides in a row)."
+type = "number"
+unit = "slides"
+min = 0
+identity = false
+check = "code"
+source = ["decksy-555", "anthropic-pptx"]
+
+[[field]]
+id = "slide-focus"
+group = "density"
+about = "How strictly each slide is limited to a single point or exhibit (Assertion-Evidence, Duarte Big Idea)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["assertion-evidence", "duarte", "tufte-ppt", "anthropic-pptx"]
+values = [
+  { id = "strict", about = "one claim or focal point per slide" },
+  { id = "grouped", about = "a small set of parallel points under one heading (columns, grid, comparison)" },
+  { id = "dense", about = "multi-part exhibit or reference sheet" },
+]
+
+[[field]]
+id = "min-body-size"
+group = "density"
+about = "Smallest allowed body text size relative to slide height so type stays legible from the back row. Omit or list in clear in a sublevel when aspect is fluid (size falls back to look.type-base)."
+type = "number"
+unit = "percent of slide height"
+min = 0.5
+identity = false
+check = "code"
+source = ["presentation-zen", "decksy-555", "marpit-theme", "anthropic-pptx"]
+
+[[field]]
+id = "title-to-body"
+group = "density"
+about = "Size ratio between the slide title step and the body text step (scale jump creating instant hierarchy). Omit or list in clear in a sublevel when title-role is none."
+type = "number"
+unit = "ratio"
+min = 0.5
+identity = true
+check = "code"
+source = ["marpit-theme", "nng-hierarchy", "anthropic-pptx"]
+
+[[field]]
+id = "overflow"
+group = "density"
+about = "How a layout handles text that exceeds its content box (OOXML NormalAutoFit scaling vs disallowing overflow vs splitting or scrolling). Omit or list in clear in a sublevel when aspect is fluid (cards expand vertically to fit content)."
+type = "choice"
+open = true
+identity = false
+check = "code"
+source = ["ooxml-autofit", "anthropic-pptx"]
+values = [
+  { id = "refuse", about = "overflow is disallowed and treated as a layout error rather than silently resizing" },
+  { id = "shrink", about = "scales text down within readable bounds to fit the box" },
+  { id = "split", about = "continues overflowing content onto a following slide" },
+  { id = "scroll", about = "overflowing content scrolls inside the slide frame" },
+]
+
+# --- Group 5: frame ---
+
+[[field]]
+id = "chrome"
+group = "frame"
+about = "Recurring frame furniture shown on standard slides; brand mark placement is set in mark-placement (OOXML hf, Gamma headerFooter, reveal.js controls/progress/slideNumber, Marpit header/footer/paginate, Touying header/footer)."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["ooxml-hf", "revealjs", "marpit-directives", "touying", "gamma-api"]
+values = [
+  { id = "deck-title", about = "title of the deck" },
+  { id = "section", about = "current section or top kicker" },
+  { id = "slide-number", about = "slide number, count or grid position" },
+  { id = "progress", about = "progress bar along an edge" },
+  { id = "map", about = "mini-map of a 2D deck plane" },
+  { id = "neighbours", about = "titles of adjacent slides at the edges" },
+  { id = "date", about = "date or occasion" },
+  { id = "author", about = "presenter or author name" },
+  { id = "source-line", about = "bottom line for sources and footnotes" },
+  { id = "takeaway", about = "reserved band for a one-sentence takeaway" },
+]
+
+[[field]]
+id = "bare-kinds"
+group = "frame"
+about = "Slide kinds that suppress running frame furniture from chrome (Gamma hideFromFirstCard/hideFromLastCard; also suppresses the brand mark when mark-placement is non-bare)."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["ooxml-hf", "touying", "gamma-api"]
+values = [
+  { id = "cover", about = "opening title slide" },
+  { id = "section", about = "section divider or agenda" },
+  { id = "statement", about = "one large sentence or hero number" },
+  { id = "quote", about = "attributed quotation" },
+  { id = "image", about = "full or framed picture slide" },
+  { id = "video", about = "embedded video or poster slide" },
+  { id = "blank", about = "open canvas without preset placeholders" },
+  { id = "end", about = "closing or call-to-action slide" },
+]
+
+[[field]]
+id = "mark-placement"
+group = "frame"
+about = "Where the brand mark from cdsb appears across the deck (Presentation Zen vs corporate masters)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["presentation-zen", "powerpoint"]
+values = [
+  { id = "none", about = "no mark on slides" },
+  { id = "bookends", about = "only on cover and closing slides" },
+  { id = "non-bare", about = "fixed slot on standard slides, suppressed on bare-kinds" },
+  { id = "every-slide", about = "fixed slot on every slide" },
+]
+
+# --- Group 6: layouts ---
+
+[[field]]
+id = "slide-kinds"
+group = "layouts"
+about = "Structural slide layouts offered by this deck style (OOXML SlideLayoutValues, ODF presentation:object, Slidev built-in layouts, PPTAgent slide-level functional types)."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["ooxml", "ooxml-layouts", "odf", "slidev-layouts", "pptagent"]
+values = [
+  { id = "cover", about = "opening title slide (OOXML title)" },
+  { id = "section", about = "section divider or agenda (OOXML secHead)" },
+  { id = "statement", about = "one large sentence or hero stat callout (Slidev fact)" },
+  { id = "quote", about = "attributed quotation" },
+  { id = "bullets", about = "short list of points (OOXML tx)" },
+  { id = "prose", about = "running paragraphs or narrative block" },
+  { id = "two-column", about = "two balanced side-by-side areas or comparison (OOXML twoColTx, txAndChart)" },
+  { id = "grid", about = "two-by-two or multi-card grid of cells (OOXML fourObj)" },
+  { id = "image", about = "full or framed picture with optional caption" },
+  { id = "video", about = "embedded video or poster frame" },
+  { id = "chart", about = "data graphic or diagram (OOXML chart, dgm)" },
+  { id = "table", about = "structured table or comparison matrix (OOXML tbl)" },
+  { id = "code", about = "monospace code listing" },
+  { id = "blank", about = "open canvas without preset placeholders (OOXML blank)" },
+  { id = "end", about = "closing or call-to-action slide (Slidev end)" },
+]
+
+[[field]]
+id = "list-style"
+group = "layouts"
+about = "How list items are visually separated on list slides (distinguishes classic bullet outlines from ruled rows, cards or unmarked lines)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["tufte-ppt"]
+values = [
+  { id = "bullets", about = "standard bullet markers" },
+  { id = "dashes", about = "hanging dash markers without row rules" },
+  { id = "ruled-rows", about = "items separated by hairline rules across equal-height rows" },
+  { id = "numbered", about = "explicit numbered sequence" },
+  { id = "cards", about = "distinct bordered or tinted blocks without bullet glyphs" },
+  { id = "plain", about = "unmarked lines separated by whitespace" },
+]
+
+[[field]]
+id = "stepping"
+group = "layouts"
+about = "Whether slide parts appear all at once or in incremental subslides (Touying #pause, reveal.js fragments; transition motion belongs to cdsm)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["touying-pause", "revealjs"]
+values = [
+  { id = "whole", about = "every slide appears complete at once with no step subslides" },
+  { id = "fixed-steps", about = "parts appear step by step while keeping their final positions fixed" },
+  { id = "reflow-steps", about = "parts appear step by step and content shifts or reflows between steps" },
+]
+
+[[field]]
+id = "notes"
+group = "layouts"
+about = "How presenter notes are used alongside slides (OOXML notes, Marpit comment notes, Slidev notes)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["ooxml", "marpit-directives", "slidev-syntax", "duarte"]
+values = [
+  { id = "none", about = "no speaker notes" },
+  { id = "cues", about = "short timing or phrasing cues for the presenter" },
+  { id = "script", about = "full spoken script paired with sparse visual slides" },
+  { id = "read-appendix", about = "detailed explanation moved to notes so slides stay clean" },
+]
+
+# --- Sources ---
+
+[[source]]
+id = "ooxml"
+title = "Structure of a PresentationML document (Open XML SDK)"
+url = "https://learn.microsoft.com/en-us/office/open-xml/presentation/structure-of-a-presentationml-document"
+about = "Presentation, SlideMaster, SlideLayout, Slide, Theme and Notes parts"
+
+[[source]]
+id = "ooxml-layouts"
+title = "SlideLayoutValues Enum (DocumentFormat.OpenXml.Presentation)"
+url = "https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.slidelayoutvalues"
+about = "Standard ST_SlideLayoutType taxonomy: title, tx, twoColTx, tbl, txAndChart, dgm, chart, blank, fourObj, secHead"
+
+[[source]]
+id = "ooxml-sldsz"
+title = "SlideSize Class (DocumentFormat.OpenXml.Presentation)"
+url = "https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.slidesize"
+about = "PresentationML p:sldSz element governing slide dimensions"
+
+[[source]]
+id = "ooxml-hf"
+title = "HeaderFooter Class (DocumentFormat.OpenXml.Presentation)"
+url = "https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.headerfooter"
+about = "PresentationML p:hf element with DateTime, Footer, Header and SlideNumber placeholders"
+
+[[source]]
+id = "ooxml-autofit"
+title = "NormalAutoFit Class (DocumentFormat.OpenXml.Drawing)"
+url = "https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.normalautofit"
+about = "DrawingML a:normAutofit element with fontScale and lnSpcReduction for scaling text inside its box"
+
+[[source]]
+id = "odf"
+title = "OASIS OpenDocument Format v1.3, Part 3: OpenDocument Schema"
+url = "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html"
+about = "draw:page, style:master-page, style:presentation-page-layout and presentation:placeholder object types"
+
+[[source]]
+id = "revealjs"
+title = "reveal.js Configuration Options"
+url = "https://revealjs.com/config/"
+about = "controls, progress, slideNumber (h.v, h/v, c, c/t) and fragments"
+
+[[source]]
+id = "revealjs-size"
+title = "reveal.js Presentation Size"
+url = "https://revealjs.com/presentation-size/"
+about = "width, height, margin factor and vertical centering"
+
+[[source]]
+id = "marpit-directives"
+title = "Marpit Directives"
+url = "https://raw.githubusercontent.com/marp-team/marpit/main/docs/directives.md"
+about = "Global and local directives: theme, paginate, header, footer, backgroundColor, color and presenter notes"
+
+[[source]]
+id = "marpit-theme"
+title = "Marpit Theme CSS"
+url = "https://raw.githubusercontent.com/marp-team/marpit/main/docs/theme-css.md"
+about = "Slide section dimensions, padding, base font-size and heading scale in rem"
+
+[[source]]
+id = "slidev-layouts"
+title = "Slidev Built-in Layouts"
+url = "https://sli.dev/builtin/layouts"
+about = "Built-in slide layouts: cover, center, default, end, fact, full, image-left, image-right, image"
+
+[[source]]
+id = "slidev-config"
+title = "Slidev Customizations (Headmatter)"
+url = "https://sli.dev/custom/"
+about = "aspectRatio, canvasWidth, colorSchema and export.dark"
+
+[[source]]
+id = "slidev-syntax"
+title = "Slidev Syntax Guide"
+url = "https://sli.dev/guide/syntax"
+about = "Frontmatter/headmatter and HTML-comment presenter notes"
+
+[[source]]
+id = "touying"
+title = "Touying University Theme"
+url = "https://touying-typ.github.io/docs/themes/university"
+about = "aspect-ratio, align, progress-bar, header, footer-columns and title-slide"
+
+[[source]]
+id = "touying-pause"
+title = "Touying Simple Animations (#pause)"
+url = "https://touying-typ.github.io/docs/tutorials/dynamic/simple"
+about = "Incremental subslides with #pause and #meanwhile"
+
+[[source]]
+id = "presentation-zen"
+title = "Garr Reynolds, How to Design a Presentation (Presentation Zen)"
+url = "https://www.garrreynolds.com/design-tips/"
+about = "Empty space, signal-to-noise ratio, slides vs slideuments, legibility from the back row, dark vs light rooms and purposeful colour"
+
+[[source]]
+id = "assertion-evidence"
+title = "Michael Alley, Assertion-Evidence Approach"
+url = "https://www.assertion-evidence.com/"
+about = "Succinct sentence assertions as slide headlines supported by visual evidence rather than phrase topics and bullet lists"
+
+[[source]]
+id = "duarte"
+title = "Nancy Duarte, Common Presentation Mistakes to Avoid When the Stakes Are High"
+url = "https://www.duarte.com/blog/top-5-presentation-mistakes-everyone-makes/"
+about = "Point of view vs data dumping, avoiding slideuments, speaker notes and the three-second glance test"
+
+[[source]]
+id = "decksy-555"
+title = "Julia Hartwell, What is the 5/5/5 Rule in PowerPoint"
+url = "https://decksyai.com/blog/the-5-5-5-rule-in-powerpoint/"
+about = "5/5/5 limits (words per line, lines per slide, consecutive text slides) compared with 6x6, 7x7 and 10/20/30"
+
+[[source]]
+id = "tufte-ppt"
+title = "Edward Tufte, PowerPoint Is Evil (Wired)"
+url = "https://www.wired.com/2003/09/ppt2/"
+about = "Critique of PowerPoint's cognitive style: bullet lists, low information density (40 words per slide), logo branding and chartjunk"
+
+[[source]]
+id = "nng-hierarchy"
+title = "Kelley Gordon, Visual Hierarchy in UX: Definition (Nielsen Norman Group)"
+url = "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/"
+about = "The squint test, contrast in value and saturation, typographic scale and grouping by whitespace"
+
+[[source]]
+id = "fowler-slideument"
+title = "Martin Fowler, Slideument"
+url = "https://martinfowler.com/bliki/Slideument.html"
+about = "Why combining a spoken visual channel and a standalone reading document produces a failed hybrid"
+
+[[source]]
+id = "powerpoint"
+title = "Microsoft Support, What is a slide master in PowerPoint?"
+url = "https://support.microsoft.com/en-us/powerpoint/training/what-is-a-slide-master-in-powerpoint"
+about = "Slide Master, Layout Masters, themes and recurring master logos"
+
+[[source]]
+id = "anthropic-pptx"
+title = "Anthropic pptx Skill (anthropics/skills, Apache-2.0)"
+url = "https://raw.githubusercontent.com/anthropics/skills/main/skills/pptx/SKILL.md"
+about = "Structured decks, 60-70% colour dominance, dark/light sandwich contrast, typography floors, visual per slide and layout QA"
+
+[[source]]
+id = "gamma-api"
+title = "Gamma Generate API Parameters"
+url = "https://developers.gamma.app/guides/generate-api-parameters-explained"
+about = "format, textMode, textOptions.amount, cardOptions.dimensions (fluid, 16x9, 4x3, 1x1, 4x5, 9x16) and headerFooter hideFromFirstCard/hideFromLastCard"
+
+[[source]]
+id = "pptagent"
+title = "PPTAgent: Generating and Evaluating Presentations Beyond Text-to-Slides (arXiv:2501.03936)"
+url = "https://arxiv.org/abs/2501.03936"
+about = "Slide-level functional types, content schemas and PPTEval dimensions (Content, Design, Coherence)"
+
+[[source]]
+id = "anthropic-prompting"
+title = "Claude Prompting Best Practices (Anthropic, 2026-10-21)"
+url = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+about = "Positive framing over bare negations, explicit format/constraints, XML structure and few-shot examples"
+
+[[source]]
+id = "gemini-prompting"
+title = "Prompt Design Strategies (Google AI Studio)"
+url = "https://aistudio.google.com/docs/prompting-strategies"
+about = "Clear specific instructions, delimiters, context/intent, constraints and few-shot completion examples"
+
+[[source]]
+id = "gemini-image"
+title = "Nano Banana Image Generation Guide (Google AI Studio, 2026-05-20)"
+url = "https://aistudio.google.com/docs/image-generation"
+about = "Semantic negative prompts (positive scene phrasing), context/intent, and minimalist negative-space background templates"
+
+[[source]]
+id = "openai-prompting"
+title = "Prompt Engineering Guide (OpenAI, 2025-04-14)"
+url = "https://developers.openai.com/api/docs/guides/prompt-engineering"
+about = "Developer instructions priority, explicit formatting constraints and few-shot examples"
