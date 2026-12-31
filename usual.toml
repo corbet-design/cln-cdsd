@@ -1,0 +1,69 @@
+# What counts when no entry, no style and no word sets a field. An entry changes any of it.
+contract = 1
+
+[deck]
+delivery = "performed"
+aspect = "16:9"
+polarity = "light"
+title-role = "action"
+margin-x = 6
+margin-y = 7
+alignment = "top-start"
+media-fit = "mixed"
+accent-use = "structural"
+slide-focus = "grouped"
+body-size = 4.4
+min-body-size = 2.2
+title-to-body = 1.5
+overflow = "refuse"
+# What a slide aims at. A slide is held to these four only where an entry names them.
+whitespace = 30
+max-lines = 6
+words-per-line = 14
+max-text-run = 5
+
+chrome = ["deck-title", "slide-number", "progress"]
+bare-kinds = ["cover", "section", "statement", "quote", "image", "blank", "end"]
+mark-placement = "bookends"
+list-style = "bullets"
+stepping = "whole"
+notes = "cues"
+
+# What slides want of other categories, instead of what is usual there.
+
+# Few words in large type, read from afar: a wider step up to the heading, closer lines and
+# letters than on a page, rounder corners, and lines that are thicker but quieter.
+[look]
+type-base = 24
+type-ratio = 1.333
+line-height = 1.38
+line-height-display = 1.15
+tracking-display = -0.02
+radius = 12
+border-width = 1.5
+border = "#cbd5e1"
+space-steps = [0.5, 1, 2, 3, 4, 6]
+
+[page]
+grid-kind = "modular"
+column-gap = 8
+baseline-grid = "free"
+indent-size = 1.2
+paragraph-gap = 0.6
+
+[graphic]
+mark-contrast-min = 3
+stroke-width = 2
+dash-style = "solid"
+canvas-ground = "look-surface"
+label-backing = "pill"
+number-format = "plain"
+element-gap = 16
+
+[image]
+aspect = "16:9"
+negative-space = "balanced"
+
+# Only what differs on a dark ground.
+[dark.look]
+border = "#64748b"

@@ -272,6 +272,17 @@ values = [
 ]
 
 [[field]]
+id = "body-size"
+group = "density"
+about = "Size of ordinary body text relative to the shorter side of the slide, so one value holds for wide and tall slides; short lists may be set larger, nothing smaller than min-body-size. Omit when aspect is fluid (size falls back to look.type-base)."
+type = "number"
+unit = "percent of shorter side"
+min = 0.5
+identity = false
+check = "code"
+source = ["presentation-zen", "decksy-555"]
+
+[[field]]
 id = "min-body-size"
 group = "density"
 about = "Smallest allowed body text size relative to slide height so type stays legible from the back row. Omit or list in clear in a sublevel when aspect is fluid (size falls back to look.type-base)."
